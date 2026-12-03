@@ -4,6 +4,8 @@ import (
 	"context"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/RealZimboGuy/gopherflow/pkg/gopherflow"
 	"github.com/RealZimboGuy/gopherflow/pkg/gopherflow/core"
@@ -17,7 +19,10 @@ func main() {
 	//use your own database type here, this is just to make the example easy to start and run
 	os.Setenv("GFLOW_DATABASE_TYPE", "SQLLITE")
 
-	ctx := context.Background()
+	// Cancel on Ctrl-C or SIGTERM (docker stop, a Kubernetes deploy) so running states finish and queued
+	// work is handed back before the process exits.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	//you may do your own logger setup here or use this default one with slog
 	gopherflow.SetupLogger(slog.LevelInfo)
 
